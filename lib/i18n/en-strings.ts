@@ -821,4 +821,8 @@ export const EN_STRINGS: Record<string, string> = {
   "Alasan:": "Reason:",
   "Tolak": "Reject",
   "Menyimpan…": "Saving…",
+  "Lampirkan foto bukti deposit dari dashboard akun broker kamu.": "Attach a photo proof of your deposit from your broker account dashboard.",
+  "Foto bukti gagal diunggah. Pakai JPG/PNG/WebP maksimal 2 MB.": "The proof photo failed to upload. Use JPG/PNG/WebP up to 2 MB.",
+  "Bukti deposit": "Deposit proof",
+  "Screenshot dashboard akun broker yang menunjukkan deposit kamu (ID akun & saldo/riwayat deposit terlihat).": "A screenshot of your broker account dashboard showing your deposit (account ID & balance/deposit history visible).",
 };

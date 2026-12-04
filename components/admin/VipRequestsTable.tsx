@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, X } from "lucide-react";
+import { Check, FileImage, X } from "lucide-react";
 import { approveVipRequest, rejectVipRequest } from "@/app/admin/actions";
 import { useT } from "@/lib/i18n/client";
 import { brokerName } from "@/lib/brokers";
@@ -17,8 +17,14 @@ interface RequestRow {
   first_deposit: number;
   status: "PENDING" | "APPROVED" | "REJECTED";
   rejection_reason?: string | null;
+  deposit_proof_url?: string | null;
   created_at: string;
   profiles: { full_name: string | null; email: string | null } | null;
+}
+
+// Bukti deposit disimpan privat ("r2private:<kunci>") dan hanya bisa dibuka admin lewat /api/admin/slip.
+function proofHref(url: string): string {
+  return url.startsWith("r2private:") ? `/api/admin/slip?key=${encodeURIComponent(url.slice("r2private:".length))}` : url;
 }
 
 export function VipRequestsTable({ requests }: { requests: RequestRow[] }) {
@@ -56,6 +62,7 @@ export function VipRequestsTable({ requests }: { requests: RequestRow[] }) {
             <th className="px-4 py-3">Broker Email</th>
             <th className="px-4 py-3">Account ID</th>
             <th className="px-4 py-3">Deposit</th>
+            <th className="px-4 py-3">{t("Bukti")}</th>
             <th className="px-4 py-3">Status</th>
             <th className="px-4 py-3"></th>
           </tr>
@@ -68,6 +75,15 @@ export function VipRequestsTable({ requests }: { requests: RequestRow[] }) {
               <td className="px-4 py-3">{r.broker_email}</td>
               <td className="px-4 py-3">{r.trading_account_id}</td>
               <td className="px-4 py-3">${r.first_deposit}</td>
+              <td className="px-4 py-3">
+                {r.deposit_proof_url ? (
+                  <a href={proofHref(r.deposit_proof_url)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary hover:underline">
+                    <FileImage className="h-4 w-4" /> {t("Lihat")}
+                  </a>
+                ) : (
+                  "-"
+                )}
+              </td>
               <td className="px-4 py-3">
                 {r.status}
                 {r.status === "REJECTED" && r.rejection_reason && (

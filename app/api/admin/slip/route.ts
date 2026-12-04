@@ -3,9 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getPrivateR2Object } from "@/lib/r2";
 import { getMobileUser } from "@/lib/mobile-auth";
 
-// Hanya admin yang boleh membuka bukti transfer. Kunci dibatasi ke pola yang kita buat sendiri,
+// Hanya admin yang boleh membuka bukti transfer USDT dan bukti deposit pengajuan VIP via IB. Kunci dibatasi ke pola yang kita buat sendiri,
 // jadi endpoint ini tidak bisa dipakai membaca objek lain di bucket.
-const KEY_RE = /^usdt-slips\/[0-9a-f-]{36}-\d{10,16}\.(jpg|png|webp|gif|pdf)$/i;
+const KEY_RE = /^(usdt-slips|vip-proofs)\/[0-9a-f-]{36}-\d{10,16}\.(jpg|png|webp|gif|pdf)$/i;
 
 export async function GET(request: Request) {
   // Web memakai cookie login; aplikasi Android mengirim Authorization: Bearer.

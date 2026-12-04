@@ -53,7 +53,11 @@ async function planAllowed(ctx: UpgradeCtx, plan: Plan) {
 
 // ---------- VIP lewat IB broker ----------
 
-export async function submitVipRequestCore(ctx: UpgradeCtx, get: Getter): Promise<{ ok: true } | Fail> {
+/**
+ * Pengajuan VIP via IB. Wajib menyertakan foto/screenshot bukti deposit di dashboard akun broker
+ * (`proof`), disimpan di bucket R2 privat dan hanya bisa dibuka admin (lihat /api/admin/slip).
+ */
+export async function submitVipRequestCore(ctx: UpgradeCtx, get: Getter, proof: File | null): Promise<{ ok: true } | Fail> {
   const { t, supabase } = ctx;
   if (!(await rateLimit(`vip-request:${ctx.userId}`, 3, 86400))) {
     return fail(t("Terlalu banyak percobaan. Coba lagi dalam beberapa menit."));
@@ -74,6 +78,10 @@ export async function submitVipRequestCore(ctx: UpgradeCtx, get: Getter): Promis
     return fail(t("ID akun trading hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung (3-64 karakter)."));
   }
   if (!Number.isFinite(firstDeposit) || firstDeposit > 10_000_000) return fail(t("Jumlah deposit tidak valid."));
+  if (!proof || proof.size === 0) return fail(t("Lampirkan foto bukti deposit dari dashboard akun broker kamu."));
+
+  const proofUrl = await uploadPrivateToR2(proof, `vip-proofs/${ctx.userId}`);
+  if (!proofUrl) return fail(t("Foto bukti gagal diunggah. Pakai JPG/PNG/WebP maksimal 2 MB."));
 
   const { error } = await supabase.from("vip_ib_requests").insert({
     user_id: ctx.userId,
@@ -81,6 +89,7 @@ export async function submitVipRequestCore(ctx: UpgradeCtx, get: Getter): Promis
     trading_account_id: tradingAccountId,
     broker,
     first_deposit: firstDeposit,
+    deposit_proof_url: proofUrl,
     status: "PENDING",
   });
   if (error) {
