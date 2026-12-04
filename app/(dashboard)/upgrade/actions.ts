@@ -45,7 +45,8 @@ export async function submitVipRequest(formData: FormData) {
   return safely("submitVipRequest", async () => {
     const ctx = await upgradeCtx();
     if ("ok" in ctx) return ctx;
-    const res = await submitVipRequestCore(ctx, (k) => formData.get(k));
+    const proof = formData.get("deposit_proof");
+    const res = await submitVipRequestCore(ctx, (k) => formData.get(k), proof instanceof File && proof.size > 0 ? proof : null);
     if (res.ok) revalidatePath("/upgrade");
     return res;
   });

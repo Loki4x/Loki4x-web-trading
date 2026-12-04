@@ -1,5 +1,6 @@
 "use client";
 
+import { ImageFileInput } from "@/components/ui/ImageFileInput";
 import { useState } from "react";
 import { Check, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/Input";
@@ -246,6 +247,21 @@ export function VipRequestForm({
             <Input id="trading_account_id" name="trading_account_id" type="text" label={t("ID Account Trading")} placeholder="12345678" required />
             <Input id="first_deposit" name="first_deposit" type="number" label={t("Deposit Pertama (USD)")} placeholder="15" min={0} step="0.01" required />
             <p className="text-caption text-text-muted">{t("*Minimal deposit $15")}</p>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="deposit_proof" className="text-body-sm font-medium text-text-secondary">
+                {t("Bukti deposit")}
+              </label>
+              <ImageFileInput
+                id="deposit_proof"
+                name="deposit_proof"
+                accept="image/jpeg,image/png,image/webp"
+                required
+                className="input-field file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-caption file:font-semibold file:text-text-on-primary"
+              />
+              <p className="text-caption text-text-muted">
+                {t("Screenshot dashboard akun broker yang menunjukkan deposit kamu (ID akun & saldo/riwayat deposit terlihat).")}
+              </p>
+            </div>
             <TermsCheckbox name="agree_terms" anchor="vip-ib" checked={agreeIb} onChange={setAgreeIb} />
             <Button type="submit" loading={submitting} disabled={!agreeIb} withArrow className="mt-2 w-full justify-center">
               {t("Ajukan Verifikasi")}
